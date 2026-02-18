@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OIC Enhanced Onboarding Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+        
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .stat-value.small {
+            font-size: 1.3em;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .branch-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 40px;
+            justify-content: center;
+        }
+        
+        .branch-btn {
+            flex: 1;
+            max-width: 300px;
+            padding: 20px 30px;
+            border: 3px solid #667eea;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #667eea;
+        }
+        
+        .branch-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .branch-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .checklist-section {
+            display: none;
+        }
+        
+        .checklist-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .phase-navigation {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .phase-btn {
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #667eea;
+            white-space: nowrap;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .phase-btn:hover {
+            background: #f0f2ff;
+        }
+        
+        .phase-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .phase-btn.completed {
+            background: #28a745;
+            border-color: #28a745;
+            color: white;
+        }
+        
+        .phase-content {
+            display: none;
+        }
+        
+        .phase-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .section-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .subsection {
+            margin-bottom: 35px;
+        }
+        
+        .subsection-title {
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            transition: all 0.2s ease;
+        }
+        
+        .checklist-item:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+        
+        .checklist-item input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            margin-right: 15px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .checklist-item label {
+            cursor: pointer;
+            font-size: 1.05em;
+            line-height: 1.6;
+            color: #333;
+            flex: 1;
+        }
+        
+        .checklist-item input[type="checkbox"]:checked + label {
+            text-decoration: line-through;
+            color: #888;
+        }
+        
+        .checklist-item label a {
+            color: #0056b3;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .checklist-item label a:hover {
+            color: #003d82;
+            text-decoration: underline;
+        }
+        
+        .meeting-schedule {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .meeting-schedule h4 {
+            color: #856404;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .meeting-item {
+            padding: 10px 0;
+            color: #856404;
+            font-size: 1em;
+            line-height: 1.8;
+        }
+        
+        .meeting-item strong {
+            display: inline-block;
+            min-width: 120px;
+        }
+        
+        .meeting-item a {
+            color: #0056b3;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 10px;
+            transition: color 0.2s ease;
+        }
+        
+        .meeting-item a:hover {
+            color: #003d82;
+            text-decoration: underline;
+        }
+        
+        .niche-options {
+            background: #d1ecf1;
+            border-left: 4px solid #17a2b8;
+            padding: 15px;
+            margin: 10px 0 10px 37px;
+            border-radius: 6px;
+        }
+        
+        .niche-options p {
+            color: #0c5460;
+            font-size: 0.95em;
+            margin: 5px 0;
+        }
+        
+        .goal-tracker {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 25px 0;
+        }
+        
+        .goal-tracker h4 {
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .goal-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 6px;
+        }
+        
+        .goal-label {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+        
+        .goal-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .goal-input {
+            width: 80px;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+        
+        .goal-target {
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+        
+        .activity-tracker {
+            background: #e7f3ff;
+            border-left: 4px solid #007bff;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .activity-tracker h4 {
+            color: #004085;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+        
+        .activity-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 12px;
+        }
+        
+        .activity-label {
+            flex: 1;
+            color: #004085;
+            font-weight: 600;
+        }
+        
+        .activity-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 2px solid #007bff;
+            border-radius: 4px;
+            font-size: 1em;
+            text-align: center;
+        }
+        
+        .promotion-path {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .promotion-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+        
+        .promotion-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .promotion-card.ta {
+            background: #d1d1d1;
+            border: 3px solid #999;
+        }
+        
+        .promotion-card.a {
+            background: #c3e6cb;
+            border: 3px solid #28a745;
+        }
+        
+        .promotion-card.fd {
+            background: #bee5eb;
+            border: 3px solid #17a2b8;
+        }
+        
+        .promotion-card.bd {
+            background: #f8d7da;
+            border: 3px solid #dc3545;
+        }
+        
+        .promotion-card.current {
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+            border-width: 4px;
+        }
+        
+        .promotion-title {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .promotion-commission {
+            font-size: 2em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .promotion-requirements {
+            font-size: 0.85em;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .info-box {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+        }
+        
+        .info-box h4 {
+            color: #155724;
+            margin-bottom: 12px;
+            font-size: 1.2em;
+        }
+        
+        .info-box p, .info-box ul {
+            color: #155724;
+            line-height: 1.7;
+        }
+        
+        .info-box ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .resource-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+        
+        .resource-link {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .resource-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 25px 30px;
+            text-align: center;
+            color: #666;
+            font-size: 0.95em;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e9ecef;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .deadline-alert {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px 20px;
+            margin: 15px 0;
+            border-radius: 8px;
+            color: #721c24;
+            font-weight: 600;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .branch-selector, .phase-navigation {
+                display: none;
+            }
+            .phase-content {
+                display: block !important;
+                page-break-after: always;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .phase-navigation {
+                flex-direction: column;
+            }
+            .promotion-path {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Our Infinite Company</h1>
+            <p>8-Step Path to Success | Onboarding Dashboard</p>
+        </div>
+        
+        <div class="dashboard-stats">
+            <div class="stat-card">
+                <div class="stat-label">Days Since Start</div>
+                <div class="stat-value" id="days-count">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Overall Progress</div>
+                <div class="stat-value small" id="overall-progress">0%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Current Level</div>
+                <div class="stat-value small" id="current-level">TA</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">30-Day Goal</div>
+                <div class="stat-value small" id="club-progress">0/9</div>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="branch-selector">
+                <button class="branch-btn active" onclick="showBranch('licensed')">
+                    Licensed Recruit
+                </button>
+                <button class="branch-btn" onclick="showBranch('non-licensed')">
+                    Non-Licensed Recruit
+                </button>
+            </div>
+            
+            <!-- Licensed Recruit Section -->
+            <div id="licensed" class="checklist-section active">
+                
+                <div class="phase-navigation" id="phase-nav">
+                    <button class="phase-btn active" onclick="showPhase(1)">1. Orientation</button>
+                    <button class="phase-btn" onclick="showPhase(2)">2. Get Licensed</button>
+                    <button class="phase-btn" onclick="showPhase(3)">3. Your FNA</button>
+                    <button class="phase-btn" onclick="showPhase(4)">4. Infinite List</button>
+                    <button class="phase-btn" onclick="showPhase(5)">5. Field Training</button>
+                    <button class="phase-btn" onclick="showPhase(6)">6. Meetings</button>
+                    <button class="phase-btn" onclick="showPhase(7)">7. Cashflow</button>
+                    <button class="phase-btn" onclick="showPhase(8)">8. Duplicate</button>
+                </div>
+                
+                <!-- PHASE 1: ORIENTATION -->
+                <div class="phase-content active" data-phase="1">
+                    <h2 class="section-title">📋 Phase 1: Orientation (Days 1-3)</h2>
+                    
+                    <div class="info-box">
+                        <h4>🎯 Welcome to Our Infinite Company!</h4>
+                        <p>This is where your journey begins. Complete these foundational steps to set yourself up for success.</p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">🌐 Access Systems & Resources</h3>
+                        
+                        <div class="resource-links">
+                            <a href="http://WWW.EMPIRE-OIC.COM" target="_blank" class="resource-link">
+                                🏢 OIC-Empire Website
+                            </a>
+                            <a href="#" target="_blank" class="resource-link">
+                                💼 Back Office Portal
+                            </a>
+                            <a href="#" target="_blank" class="resource-link">
+                                🎓 OIC University
+                            </a>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-1" onchange="updateAllProgress()">
+                            <label for="lic-p1-1">Access OIC-Empire Website (WWW.EMPIRE-OIC.COM)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-2" onchange="updateAllProgress()">
+                            <label for="lic-p1-2">Set up and log into Back Office system</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-3" onchange="updateAllProgress()">
+                            <label for="lic-p1-3">Enroll in OIC University courses</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-4" onchange="updateAllProgress()">
+                            <label for="lic-p1-4">Review Empire Expectations and understand company culture</label>
+                        </div>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">📄 Initial Documentation</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-5" onchange="updateAllProgress()">
+                            <label for="lic-p1-5">Submit proof of Errors and Omissions (E&O) Insurance</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-6" onchange="updateAllProgress()">
+                            <label for="lic-p1-6">Complete Anti-Money Laundering (AML) Certification</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-7" onchange="updateAllProgress()">
+                            <label for="lic-p1-7">Complete Associate Agreement paperwork</label>
+                        </div>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">📧 Communication Setup</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p1-8" onchange="updateAllProgress()">
+                            <label for="lic-p1-8">Contact <a href="mailto:marthycedeno.oic@gmail.com">marthycedeno.oic@gmail.com</a> to get added to "The Alliance of Our Infinite Company" email list</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 2: GET LICENSED -->
+                <div class="phase-content" data-phase="2">
+                    <h2 class="section-title">📜 Phase 2: Get Licensed (Days 1-14)</h2>
+                    
+                    <div class="deadline-alert">
+                        ⏰ TARGET: Get licensed within 7-14 days!
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">🏆 Carrier Appointments</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p2-1" onchange="updateAllProgress()">
+                            <label for="lic-p2-1">Verify your state license is active and in good standing</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p2-2" onchange="updateAllProgress()">
+                            <label for="lic-p2-2">Get appointed with OIC carrier partners</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p2-3" onchange="updateAllProgress()">
+                            <label for="lic-p2-3">Select your niche focus area</label>
+                        </div>
+                        
+                        <div class="niche-options">
+                            <p><strong>Option 1:</strong> ERG (Education Retirement Program)</p>
+                            <p><strong>Option 2:</strong> Small Business</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 3: YOUR FNA -->
+                <div class="phase-content" data-phase="3">
+                    <h2 class="section-title">💰 Phase 3: Financial Needs Analysis - YOUR OWN (Days 3-7)</h2>
+                    
+                    <div class="info-box">
+                        <h4>🔑 The BIGGEST Secret to Success!</h4>
+                        <p><strong>Complete YOUR OWN Financial Needs Analysis FIRST.</strong></p>
+                        <p>Become a B.O.S.S:</p>
+                        <ul>
+                            <li><strong>B</strong>elieve in the solution</li>
+                            <li><strong>O</strong>wn the solution for yourself</li>
+                            <li><strong>S</strong>hare the <strong>S</strong>olution with others</li>
+                        </ul>
+                        <p style="margin-top: 10px;"><em>"If it's good enough for me and my family, it's good enough for you."</em></p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">📊 Complete Your Financial Picture</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p3-1" onchange="updateAllProgress()">
+                            <label for="lic-p3-1">Schedule your Financial Needs Analysis (FNA) with your trainer</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p3-2" onchange="updateAllProgress()">
+                            <label for="lic-p3-2">Complete YOUR OWN Financial Needs Analysis (B.O.S.S)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p3-3" onchange="updateAllProgress()">
+                            <label for="lic-p3-3">Review your complete financial picture and solutions</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p3-4" onchange="updateAllProgress()">
+                            <label for="lic-p3-4">Understand the concepts so you can explain them to others</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p3-5" onchange="updateAllProgress()">
+                            <label for="lic-p3-5">Practice your "Why" story - why you joined OIC</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 4: INFINITE LIST -->
+                <div class="phase-content" data-phase="4">
+                    <h2 class="section-title">📝 Phase 4: Infinite List (Days 1-7)</h2>
+                    
+                    <div class="info-box">
+                        <h4>💡 The Foundation of Your Business</h4>
+                        <p>The growth and decline of your business are dependent on the Infinite List. Spend a minimum of 1-3 hours daily on contacting your Infinite List.</p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">👥 Build Your Infinite List</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-1" onchange="updateAllProgress()">
+                            <label for="lic-p4-1">Work with your trainer to create your Infinite List (minimum 50 names)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-2" onchange="updateAllProgress()">
+                            <label for="lic-p4-2">Identify contacts in all 4 markets: Family & Friends, Warm Market, Cold Market, Social Media</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-3" onchange="updateAllProgress()">
+                            <label for="lic-p4-3">Develop your 10-second story (Connection + How You Were Introduced + Closing Message)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-4" onchange="updateAllProgress()">
+                            <label for="lic-p4-4">Learn the appointment setting line: "We help those looking to make money, save their money, and protect their money while building a legacy."</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-5" onchange="updateAllProgress()">
+                            <label for="lic-p4-5">Practice contacting methods: In-Person, Video Conferencing, Phone Call</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p4-6" onchange="updateAllProgress()">
+                            <label for="lic-p4-6">Commit to adding names to your Infinite List daily</label>
+                        </div>
+                    </div>
+                    
+                    <div class="activity-tracker">
+                        <h4>📊 Daily Activity Tracker (10/3/1 Rule)</h4>
+                        <p style="color: #004085; margin-bottom: 15px;"><strong>Remember:</strong> 10 Invites = 3 Appointments = 1 Result</p>
+                        
+                        <div class="activity-row">
+                            <span class="activity-label">Today's Invites/Contacts:</span>
+                            <input type="number" class="activity-input" id="daily-invites" min="0" value="0" onchange="saveActivity()">
+                            <span style="color: #004085;">/10</span>
+                        </div>
+                        
+                        <div class="activity-row">
+                            <span class="activity-label">Appointments Set:</span>
+                            <input type="number" class="activity-input" id="daily-appointments" min="0" value="0" onchange="saveActivity()">
+                            <span style="color: #004085;">/3</span>
+                        </div>
+                        
+                        <div class="activity-row">
+                            <span class="activity-label">Results (Business/Client/Referral):</span>
+                            <input type="number" class="activity-input" id="daily-results" min="0" value="0" onchange="saveActivity()">
+                            <span style="color: #004085;">/1</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 5: FIELD TRAINING -->
+                <div class="phase-content" data-phase="5">
+                    <h2 class="section-title">🎯 Phase 5: Field Training (Days 7-30)</h2>
+                    
+                    <div class="info-box">
+                        <h4>🚀 Learn By Doing</h4>
+                        <p>Complete your first 10 field appointments with your trainer. This is where theory meets practice!</p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">📍 Field Appointment Tracker</h3>
+                        
+                        <div style="background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <span style="font-size: 1.2em; font-weight: 600;">Appointments Completed:</span>
+                                <input type="number" id="field-appointments" min="0" max="10" value="0" 
+                                       style="width: 80px; padding: 10px; border: 2px solid #667eea; border-radius: 6px; font-size: 1.3em; text-align: center; font-weight: 700;"
+                                       onchange="updateFieldAppointments()">
+                                <span style="font-size: 1.3em; font-weight: 700; color: #667eea;">/10</span>
+                            </div>
+                            <div style="width: 100%; height: 20px; background: #e9ecef; border-radius: 10px; overflow: hidden;">
+                                <div id="field-progress-bar" style="height: 100%; width: 0%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s ease;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p5-1" onchange="updateAllProgress()">
+                            <label for="lic-p5-1">Review field appointment etiquette with trainer</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p5-2" onchange="updateAllProgress()">
+                            <label for="lic-p5-2">Attend field appointments 1-3 with trainer (observe and take notes)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p5-3" onchange="updateAllProgress()">
+                            <label for="lic-p5-3">Attend field appointments 4-7 with trainer (begin participating)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p5-4" onchange="updateAllProgress()">
+                            <label for="lic-p5-4">Attend field appointments 8-10 with trainer (lead with trainer support)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p5-5" onchange="updateAllProgress()">
+                            <label for="lic-p5-5">Practice asking for referrals at every appointment</label>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box" style="background: #fff3cd; border-color: #ffc107;">
+                        <h4 style="color: #856404;">📋 Field Appointment Etiquette Reminders:</h4>
+                        <ul style="color: #856404;">
+                            <li>Arrive 10-15 minutes early</li>
+                            <li>Dress presentable and professional</li>
+                            <li>Trainee edifies trainer before starting</li>
+                            <li>Observe and take notes during appointments</li>
+                            <li>Help control distractions (kids, TV, etc.)</li>
+                            <li>Leave together with trainer</li>
+                            <li>No high-fives after helping a family - stay professional</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- PHASE 6: MEETINGS & EVENTS -->
+                <div class="phase-content" data-phase="6">
+                    <h2 class="section-title">📅 Phase 6: Meetings & Events (Ongoing)</h2>
+                    
+                    <div class="info-box">
+                        <h4>🎓 Your Education & Community</h4>
+                        <p>Meetings and events are not about the speaker—they're about YOU. Attend all meetings, come early, stay late, take notes, and be engaged. This is where the real magic happens!</p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">📆 Weekly Meeting Registration</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p6-1" onchange="updateAllProgress()">
+                            <label for="lic-p6-1">Register for all required weekly meetings</label>
+                        </div>
+                        
+                        <div class="meeting-schedule">
+                            <h4>Weekly Meeting Schedule</h4>
+                            <div class="meeting-item">
+                                <strong>Monday 8:00 AM</strong> - ERG (Education Retirement Program) Meeting<br>
+                                <a href="https://us02web.zoom.us/j/89538890872?pwd=yMs830aOPL0elfIwoujo5MOi0fNJWo.1" target="_blank">Register Here</a>
+                            </div>
+                            <div class="meeting-item">
+                                <strong>Monday 5:00 PM</strong> - Entrepreneur Meeting<br>
+                                <a href="https://us02web.zoom.us/meeting/register/zvOsb5zOSACbe2yZmKpzVA#/registration" target="_blank">Register Here</a>
+                            </div>
+                            <div class="meeting-item">
+                                <strong>Wednesday 7:00 AM</strong> - SPARK Training with Bryan Blake<br>
+                                <a href="https://us02web.zoom.us/j/82956148301?pwd=Q9q3G9lHUfgZj3enfXyWWTBafb1EnD.1" target="_blank">Register Here</a>
+                            </div>
+                            <div class="meeting-item">
+                                <strong>Wednesday 10:00 AM</strong> - Small Business Retirement Program<br>
+                                <a href="https://us06web.zoom.us/meeting/register/d5KDQ_y4TKupIBhqHsGTMA#/registration" target="_blank">Register Here</a>
+                            </div>
+                            <div class="meeting-item">
+                                <strong>Wednesday 7:00 PM</strong> - California ERG (Education Retirement Program)<br>
+                                <a href="https://us02web.zoom.us/j/83540941837?pwd=Q1crd0lsWCtSZE5QTWNCNnNGY29vdz09" target="_blank">Register Here</a>
+                            </div>
+                            <div class="meeting-item">
+                                <strong>Six Figure Sales Academy</strong><br>
+                                <a href="https://us06web.zoom.us/meeting/register/zQV7EOIBTbyrPmXzejsQ8w" target="_blank">Register Here</a>
+                            </div>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p6-2" onchange="updateAllProgress()">
+                            <label for="lic-p6-2">Attend weekly office training sessions (in-person)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p6-3" onchange="updateAllProgress()">
+                            <label for="lic-p6-3">Register and plan to attend Big Events of Our Infinite Company</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p6-4" onchange="updateAllProgress()">
+                            <label for="lic-p6-4">Invite guests to meetings (bring people with you!)</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 7: CASHFLOW -->
+                <div class="phase-content" data-phase="7">
+                    <h2 class="section-title">💵 Phase 7: Cashflow & 30-Day Goals (Days 1-30)</h2>
+                    
+                    <div class="deadline-alert">
+                        ⏰ TARGET: Complete INFINITE CLUB (3-3-8's) within 30 days to reach Associate level!
+                    </div>
+                    
+                    <div class="goal-tracker">
+                        <h4>🏆 INFINITE CLUB TRACKER (3-3-8's in 30 Days)</h4>
+                        
+                        <div class="goal-item">
+                            <span class="goal-label">3 Personal Recruits</span>
+                            <div class="goal-input-group">
+                                <input type="number" class="goal-input" id="recruits" min="0" max="10" value="0" onchange="updateClubProgress()">
+                                <span class="goal-target">/3</span>
+                            </div>
+                        </div>
+                        
+                        <div class="goal-item">
+                            <span class="goal-label">3 Personal Solutions (Clients)</span>
+                            <div class="goal-input-group">
+                                <input type="number" class="goal-input" id="solutions" min="0" max="10" value="0" onchange="updateClubProgress()">
+                                <span class="goal-target">/3</span>
+                            </div>
+                        </div>
+                        
+                        <div class="goal-item">
+                            <span class="goal-label">$8,000 Personal Production</span>
+                            <div class="goal-input-group">
+                                <span style="font-size: 1.1em; font-weight: 700;">$</span>
+                                <input type="number" class="goal-input" id="production" min="0" step="100" value="0" onchange="updateClubProgress()">
+                                <span class="goal-target">/$8,000</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">💰 Set Your Income Goals</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-1" onchange="updateAllProgress()">
+                            <label for="lic-p7-1">Set a specific deadline for your first paycheck</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-2" onchange="updateAllProgress()">
+                            <label for="lic-p7-2">Write down your 8 reasons WHY you're building this business</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-3" onchange="updateAllProgress()">
+                            <label for="lic-p7-3">Complete your first 3 solutions (client applications)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-4" onchange="updateAllProgress()">
+                            <label for="lic-p7-4">Recruit your first 3 business partners (Training Associates)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-5" onchange="updateAllProgress()">
+                            <label for="lic-p7-5">Reach $8,000 in personal production (gross points)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p7-6" onchange="updateAllProgress()">
+                            <label for="lic-p7-6">Promote to Associate level (50% commission)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="promotion-path">
+                        <div class="promotion-card ta current">
+                            <div class="promotion-title">Training Associate</div>
+                            <div class="promotion-commission">40%</div>
+                            <div class="promotion-requirements">Starting Level<br>Complete Associate Agreement</div>
+                        </div>
+                        <div class="promotion-card a">
+                            <div class="promotion-title">Associate</div>
+                            <div class="promotion-commission">50%</div>
+                            <div class="promotion-requirements">3-3-8's in 30 Days<br>3 Recruits, 3 Solutions<br>$8K Production</div>
+                        </div>
+                        <div class="promotion-card fd">
+                            <div class="promotion-title">Field Director</div>
+                            <div class="promotion-commission">60%</div>
+                            <div class="promotion-requirements">3 Direct Associates<br>$45K Points (3 months)</div>
+                        </div>
+                        <div class="promotion-card bd">
+                            <div class="promotion-title">Business Director</div>
+                            <div class="promotion-commission">70%</div>
+                            <div class="promotion-requirements">2 Assoc + 1 Director<br>$80K Points, 8 Licensed</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- PHASE 8: DUPLICATE -->
+                <div class="phase-content" data-phase="8">
+                    <h2 class="section-title">🔄 Phase 8: Duplicate & Build Your Team (Day 30+)</h2>
+                    
+                    <div class="info-box">
+                        <h4>🌟 The Power of Duplication</h4>
+                        <p>Duplication is the cornerstone of success in our distribution business. Your mission is to develop new leaders within your organization by following the same system you navigated.</p>
+                    </div>
+                    
+                    <div class="subsection">
+                        <h3 class="subsection-title">👥 Build Your Distribution Channel</h3>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-1" onchange="updateAllProgress()">
+                            <label for="lic-p8-1">Begin training your first recruit through the same 8 steps</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-2" onchange="updateAllProgress()">
+                            <label for="lic-p8-2">Help your recruits complete THEIR OWN FNA (B.O.S.S)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-3" onchange="updateAllProgress()">
+                            <label for="lic-p8-3">Take your recruits on their first 10 field appointments</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-4" onchange="updateAllProgress()">
+                            <label for="lic-p8-4">Help your team reach their INFINITE CLUB goals (3-3-8's)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-5" onchange="updateAllProgress()">
+                            <label for="lic-p8-5">Call your baseshop every day or at least your top leaders</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-6" onchange="updateAllProgress()">
+                            <label for="lic-p8-6">Work toward Field Director promotion (60% commission)</label>
+                        </div>
+                        
+                        <div class="checklist-item">
+                            <input type="checkbox" id="lic-p8-7" onchange="updateAllProgress()">
+                            <label for="lic-p8-7">Build toward Business Director promotion (70% commission)</label>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                        <h4 style="color: white;">🏅 EMPIRE'S CREED</h4>
+                        <p style="color: white;">EMPIRE is built on 4 principles:</p>
+                        <ul style="color: white;">
+                            <li><strong>Integrity</strong> - Do what's right</li>
+                            <li><strong>Character</strong> - Be who you say you are</li>
+                            <li><strong>Purpose</strong> - Know your why</li>
+                            <li><strong>Value</strong> - Bring value to everyone</li>
+                        </ul>
+                        <p style="color: white; margin-top: 15px; font-style: italic;">"We never stop learning because life never stops teaching."</p>
+                    </div>
+                </div>
+                
+            </div>
+            
+            <!-- Non-Licensed Recruit Checklist -->
+            <div id="non-licensed" class="checklist-section">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="non-licensed-progress">0%</div>
+                </div>
+                
+                <h2 class="section-title">Non-Licensed Recruit Onboarding</h2>
+                
+                <div class="deadline-alert">
+                    ⏰ TARGET: Get licensed within 7-14 days! Schedule your exam immediately.
+                </div>
+                
+                <div class="subsection">
+                    <h3 class="subsection-title">📚 Pre-Licensing Education</h3>
+                    
+                    <div class="checklist-item">
+                        <input type="checkbox" id="non-licensed-1" onchange="updateNonLicensedProgress()">
+                        <label for="non-licensed-1">Complete 32 hours of pre-licensing education via Excel</label>
+                    </div>
+                </div>
+                
+                <div class="subsection">
+                    <h3 class="subsection-title">✍️ Exam Preparation</h3>
+                    
+                    <div class="checklist-item">
+                        <input type="checkbox" id="non-licensed-2" onchange="updateNonLicensedProgress()">
+                        <label for="non-licensed-2">Take practice exams and review material thoroughly</label>
+                    </div>
+                    
+                    <div class="checklist-item">
+                        <input type="checkbox" id="non-licensed-3" onchange="updateNonLicensedProgress()">
+                        <label for="non-licensed-3">Schedule your state licensing exam</label>
+                    </div>
+                </div>
+                
+                <div class="subsection">
+                    <h3 class="subsection-title">🎓 Licensing Test</h3>
+                    
+                    <div class="checklist-item">
+                        <input type="checkbox" id="non-licensed-4" onchange="updateNonLicensedProgress()">
+                        <label for="non-licensed-4">Pass the state licensing test</label>
+                    </div>
+                </div>
+                
+                <div class="meeting-schedule" style="margin-top: 30px;">
+                    <h4>✅ Next Steps After Passing</h4>
+                    <p style="color: #856404; margin-top: 10px;">Once you pass your licensing test, you'll transition to the <strong>Licensed Recruit</strong> onboarding process and begin Phase 1: Orientation. Please refer to the Licensed Recruit checklist for your complete 8-Step Path to Success.</p>
+                </div>
+                
+                <div class="info-box" style="margin-top: 25px;">
+                    <h4>💡 While You're Getting Licensed...</h4>
+                    <p>Don't wait! You can start working on these items now:</p>
+                    <ul>
+                        <li>Access the OIC-Empire Website and OIC University</li>
+                        <li>Begin building your Infinite List (50+ names)</li>
+                        <li>Attend all weekly meetings and training sessions</li>
+                        <li>Observe field appointments with your trainer</li>
+                        <li>Complete your own Financial Needs Analysis</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Our Infinite Company | EMPIRE</strong></p>
+            <p style="margin-top: 8px;">"To empower people through financial education and entrepreneurial mentorship."</p>
+            <p style="margin-top: 8px; font-size: 0.9em;">#OurInfiniteCompany #ThePeoplesCompany #WeAreEmpire #StrongerTogether</p>
+        </div>
+    </div>
+    
+    <script>
+        // Initialize start date
+        if (!localStorage.getItem('oic-start-date')) {
+            localStorage.setItem('oic-start-date', new Date().toISOString());
+        }
+        
+        // Calculate days since start
+        function updateDaysSinceStart() {
+            const startDate = new Date(localStorage.getItem('oic-start-date'));
+            const today = new Date();
+            const diffTime = Math.abs(today - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            document.getElementById('days-count').textContent = diffDays;
+        }
+        
+        // Show branch
+        function showBranch(branch) {
+            const buttons = document.querySelectorAll('.branch-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const sections = document.querySelectorAll('.checklist-section');
+            sections.forEach(section => section.classList.remove('active'));
+            document.getElementById(branch).classList.add('active');
+            
+            if (branch === 'licensed') {
+                updateAllProgress();
+            } else {
+                updateNonLicensedProgress();
+            }
+        }
+        
+        // Show phase
+        function showPhase(phaseNum) {
+            const buttons = document.querySelectorAll('.phase-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            buttons[phaseNum - 1].classList.add('active');
+            
+            const phases = document.querySelectorAll('.phase-content');
+            phases.forEach(phase => phase.classList.remove('active'));
+            document.querySelector(`.phase-content[data-phase="${phaseNum}"]`).classList.add('active');
+        }
+        
+        // Update all progress
+        function updateAllProgress() {
+            const allCheckboxes = document.querySelectorAll('#licensed input[type="checkbox"]');
+            const total = allCheckboxes.length;
+            const checked = Array.from(allCheckboxes).filter(cb => cb.checked).length;
+            const percentage = Math.round((checked / total) * 100);
+            
+            document.getElementById('overall-progress').textContent = percentage + '%';
+            
+            // Update phase completion
+            for (let i = 1; i <= 8; i++) {
+                const phaseCheckboxes = document.querySelectorAll(`.phase-content[data-phase="${i}"] input[type="checkbox"]`);
+                const phaseChecked = Array.from(phaseCheckboxes).filter(cb => cb.checked).length;
+                const phaseBtn = document.querySelectorAll('.phase-btn')[i - 1];
+                
+                if (phaseChecked === phaseCheckboxes.length && phaseCheckboxes.length > 0) {
+                    phaseBtn.classList.add('completed');
+                } else {
+                    phaseBtn.classList.remove('completed');
+                }
+            }
+            
+            // Save to localStorage
+            allCheckboxes.forEach(cb => {
+                localStorage.setItem(cb.id, cb.checked);
+            });
+        }
+        
+        // Update non-licensed progress
+        function updateNonLicensedProgress() {
+            const checkboxes = document.querySelectorAll('#non-licensed input[type="checkbox"]');
+            const total = checkboxes.length;
+            const checked = Array.from(checkboxes).filter(cb => cb.checked).length;
+            const percentage = Math.round((checked / total) * 100);
+            
+            const progressBar = document.getElementById('non-licensed-progress');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+            
+            checkboxes.forEach(cb => {
+                localStorage.setItem(cb.id, cb.checked);
+            });
+        }
+        
+        // Update Club Progress
+        function updateClubProgress() {
+            const recruits = parseInt(document.getElementById('recruits').value) || 0;
+            const solutions = parseInt(document.getElementById('solutions').value) || 0;
+            const production = parseInt(document.getElementById('production').value) || 0;
+            
+            const total = 9; // 3 + 3 + 3 (treating 8k as 3 points for simplicity)
+            const current = Math.min(recruits, 3) + Math.min(solutions, 3) + (production >= 8000 ? 3 : Math.floor(production / 8000 * 3));
+            
+            document.getElementById('club-progress').textContent = current + '/' + total;
+            
+            // Save to localStorage
+            localStorage.setItem('oic-recruits', recruits);
+            localStorage.setItem('oic-solutions', solutions);
+            localStorage.setItem('oic-production', production);
+            
+            // Update current level
+            if (recruits >= 3 && solutions >= 3 && production >= 8000) {
+                document.getElementById('current-level').textContent = 'A';
+            }
+        }
+        
+        // Update field appointments
+        function updateFieldAppointments() {
+            const value = parseInt(document.getElementById('field-appointments').value) || 0;
+            const percentage = (value / 10) * 100;
+            document.getElementById('field-progress-bar').style.width = percentage + '%';
+            localStorage.setItem('oic-field-appointments', value);
+        }
+        
+        // Save activity
+        function saveActivity() {
+            const invites = document.getElementById('daily-invites').value;
+            const appointments = document.getElementById('daily-appointments').value;
+            const results = document.getElementById('daily-results').value;
+            
+            const today = new Date().toDateString();
+            localStorage.setItem('oic-activity-date', today);
+            localStorage.setItem('oic-daily-invites', invites);
+            localStorage.setItem('oic-daily-appointments', appointments);
+            localStorage.setItem('oic-daily-results', results);
+        }
+        
+        // Load all saved data
+        window.addEventListener('load', function() {
+            // Load checkboxes
+            const allCheckboxes = document.querySelectorAll('input[type="checkbox"]');
+            allCheckboxes.forEach(checkbox => {
+                const saved = localStorage.getItem(checkbox.id);
+                if (saved === 'true') {
+                    checkbox.checked = true;
+                }
+            });
+            
+            // Load club progress
+            const recruits = localStorage.getItem('oic-recruits') || 0;
+            const solutions = localStorage.getItem('oic-solutions') || 0;
+            const production = localStorage.getItem('oic-production') || 0;
+            
+            if (document.getElementById('recruits')) {
+                document.getElementById('recruits').value = recruits;
+                document.getElementById('solutions').value = solutions;
+                document.getElementById('production').value = production;
+            }
+            
+            // Load field appointments
+            const fieldAppts = localStorage.getItem('oic-field-appointments') || 0;
+            if (document.getElementById('field-appointments')) {
+                document.getElementById('field-appointments').value = fieldAppts;
+                updateFieldAppointments();
+            }
+            
+            // Load daily activity (only if today)
+            const savedDate = localStorage.getItem('oic-activity-date');
+            const today = new Date().toDateString();
+            
+            if (savedDate === today) {
+                if (document.getElementById('daily-invites')) {
+                    document.getElementById('daily-invites').value = localStorage.getItem('oic-daily-invites') || 0;
+                    document.getElementById('daily-appointments').value = localStorage.getItem('oic-daily-appointments') || 0;
+                    document.getElementById('daily-results').value = localStorage.getItem('oic-daily-results') || 0;
+                }
+            }
+            
+            // Update all displays
+            updateDaysSinceStart();
+            updateAllProgress();
+            updateNonLicensedProgress();
+            updateClubProgress();
+        });
+        
+        // Reset daily activity at midnight
+        setInterval(function() {
+            const savedDate = localStorage.getItem('oic-activity-date');
+            const today = new Date().toDateString();
+            
+            if (savedDate !== today) {
+                if (document.getElementById('daily-invites')) {
+                    document.getElementById('daily-invites').value = 0;
+                    document.getElementById('daily-appointments').value = 0;
+                    document.getElementById('daily-results').value = 0;
+                }
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>
